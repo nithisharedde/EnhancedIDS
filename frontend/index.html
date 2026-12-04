@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,9 +53,7 @@ button { cursor: pointer; }
   background: transparent; text-align: left;
 }
 .nav span { font-size: 17px; width: 22px; }
-.nav:hover, .nav.active {
-  background: #17263a; color: var(--cyan);
-}
+.nav:hover, .nav.active { background: #17263a; color: var(--cyan); }
 .sidebar-bottom {
   margin-top: 40px; padding: 14px;
   border: 1px solid var(--line); border-radius: 12px;
@@ -68,6 +65,7 @@ button { cursor: pointer; }
   display: inline-block; width: 7px; height: 7px;
   border-radius: 50%; background: var(--green); margin-right: 7px;
 }
+.status-dot.off { background: #ffcf7c; }
 main { min-width: 0; flex: 1; padding: 27px 32px 40px; }
 .topbar {
   display: flex; align-items: center;
@@ -80,8 +78,9 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
   border: 1px solid #765b2d; color: #ffcf7c;
   background: #302516; border-radius: 8px;
   padding: 10px 13px; font-size: 11px; font-weight: 700;
-  white-space: nowrap;
+  white-space: nowrap; cursor: pointer;
 }
+.demo-badge.online { border-color: #1f6b4f; color: #7ff0c0; background: #10291f; }
 .grid { display: grid; gap: 17px; }
 .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 25px 0; }
 .card {
@@ -100,13 +99,14 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
 .green { color: var(--green); }
 .red { color: var(--red); }
 .purple { color: var(--purple); }
-.content-grid { grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr); }
+.content-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .card-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 7px; }
 .card h3 { font-size: 15px; margin: 0; }
 .tag {
   font-size: 10px; color: var(--muted); padding: 6px 9px;
-  border: 1px solid var(--line); border-radius: 6px;
+  border: 1px solid var(--line); border-radius: 6px; white-space: nowrap;
 }
+.tag.online { color: #7ff0c0; border-color: #1f6b4f; }
 .upload {
   border: 1px dashed #38506c; border-radius: 12px;
   padding: 27px 15px; text-align: center;
@@ -124,19 +124,19 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
 .btn-primary { background: var(--cyan); color: #06131c; }
 .btn-secondary { background: #1b2a40; color: var(--text); border: 1px solid var(--line); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .file-name { font-size: 12px; color: var(--cyan); margin: 10px 0; overflow-wrap: anywhere; }
 .hint { font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 16px; }
 .result-box {
   border: 1px solid var(--line); background: #0c1523;
   border-radius: 12px; padding: 19px; margin-top: 20px;
 }
-.result-state { color: var(--muted); font-size: 11px; margin-bottom: 14px; }
+.result-state { color: var(--muted); font-size: 11px; margin-bottom: 14px; overflow-wrap: anywhere; }
 .result-label { font-size: 23px; font-weight: 800; margin: 9px 0; }
 .result-description { color: var(--muted); font-size: 12px; line-height: 1.7; }
 .result-placeholder { text-align: center; padding: 20px 5px; }
 .result-placeholder .big-icon { font-size: 30px; color: #53647c; }
 .result-placeholder p { color: var(--muted); font-size: 12px; line-height: 1.8; }
-.result-box .btn { width: 100%; margin-top: 15px; }
 .section-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 17px; }
 .feature { margin-top: 21px; }
 .feature-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; margin-bottom: 9px; }
@@ -144,11 +144,27 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
 .bar { height: 6px; background: #253247; border-radius: 10px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #2e9ebc, #52ddeb); }
 .notice { border-left: 3px solid var(--purple); background: #18182d; padding: 12px; border-radius: 0 8px 8px 0; margin-top: 20px; }
+.notice.warn { border-left-color: #ffcf7c; background: #2a2314; }
+.notice.error { border-left-color: var(--red); background: #2a1620; }
 .notice strong { font-size: 11px; }
-.notice p { font-size: 11px; color: var(--muted); line-height: 1.7; margin-bottom: 0; }
+.notice p { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 6px 0 0; }
 .footer { text-align: center; color: #65758d; font-size: 10px; margin-top: 27px; line-height: 1.8; }
 .hidden { display: none !important; }
-.mobile-menu { display: none; }
+.splitbar { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: #253247; margin: 16px 0 6px; }
+.splitbar .n { background: var(--green); }
+.splitbar .a { background: var(--red); }
+.legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.section-title { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #64738b; margin: 22px 0 4px; }
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th { color: var(--muted); text-align: left; font-weight: 700; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 7px 8px; border-bottom: 1px solid #1b2840; white-space: nowrap; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.metric { background: #101b2d; border: 1px solid var(--line); border-radius: 9px; padding: 10px 6px; text-align: center; }
+.metric b { display: block; font-size: 16px; margin-bottom: 3px; }
+.metric span { font-size: 10px; color: var(--muted); }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #06131c; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
 @media(max-width:1050px) {
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .content-grid, .section-grid { grid-template-columns: 1fr; }
@@ -161,6 +177,7 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
   .card { padding: 15px; }
   .stat-value { font-size: 25px; }
   .demo-badge { white-space: normal; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
 </head>
@@ -178,8 +195,8 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
     <div class="nav-label">PROJECT</div>
     <button class="nav" data-target="about"><span>ⓘ</span> About the Model</button>
     <div class="sidebar-bottom">
-      <div><span class="status-dot"></span><strong>Frontend running</strong></div>
-      <p>Demo interface only. Model API is not connected yet.</p>
+      <div><span class="status-dot off" id="sideDot"></span><strong id="sideTitle">Frontend running</strong></div>
+      <p id="sideText">Checking for the model API…</p>
     </div>
   </aside>
 
@@ -190,7 +207,7 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
         <h1 id="pageTitle">Intrusion Detection Dashboard</h1>
         <div class="subtitle">Analyze network traffic and explore AI-assisted anomaly detection.</div>
       </div>
-      <div class="demo-badge">● DEMO MODE · API NOT CONNECTED</div>
+      <div class="demo-badge" id="apiBadge" title="Click to re-check the connection">● CHECKING API…</div>
     </header>
 
     <section id="overview">
@@ -202,7 +219,7 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
         </article>
         <article class="card">
           <div class="stat-top"><span class="stat-label">Selected features</span><span class="stat-icon">◈</span></div>
-          <div class="stat-value">54<span class="cyan">/122</span></div>
+          <div class="stat-value"><span id="selCount">33</span><span class="cyan">/<span id="selTotal">122</span></span></div>
           <div class="stat-note">MVO-inspired feature selection</div>
         </article>
         <article class="card">
@@ -221,43 +238,39 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
     <section id="scanner" class="grid content-grid">
       <article class="card">
         <div class="card-heading"><h3>Network Traffic Analysis</h3><span class="tag">CSV INPUT</span></div>
-        <p class="subtitle">Choose a CSV file containing network traffic features. A backend connection is required for real predictions.</p>
+        <p class="subtitle">Choose a CSV file of NSL-KDD-style network traffic records (41 features; the optional <code>label</code> and <code>difficulty</code> columns are accepted). Up to 50,000 rows.</p>
         <div class="upload" id="dropZone">
           <div class="upload-symbol">⇧</div>
           <h4>Upload network traffic CSV</h4>
-          <p>Choose a file or drag it here<br>CSV format · NSL-KDD-style features</p>
+          <p>Choose a file or drag it here<br>CSV format · header row optional</p>
           <input id="csvInput" type="file" accept=".csv,text/csv" class="hidden">
-          <button class="btn btn-primary" id="chooseFile">Choose CSV file</button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="chooseFile">Choose CSV file</button>
+            <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze traffic</button>
+          </div>
           <div class="file-name" id="fileName"></div>
         </div>
-        <div class="hint">Privacy note: this demo only reads the selected filename and first few lines locally. It does not send the file anywhere. Actual inference will be added when the API is ready.</div>
+        <div class="hint" id="privacyNote">Privacy note: the file is only sent to your own API when you click Analyze.</div>
       </article>
       <article class="card">
-        <div class="card-heading"><h3>Detection Result</h3><span class="tag">LIVE API: OFF</span></div>
+        <div class="card-heading"><h3>Detection Result</h3><span class="tag" id="apiTag">LIVE API: OFF</span></div>
         <div class="result-box" id="resultBox">
           <div class="result-placeholder">
             <div class="big-icon">⌁</div>
-            <p>No analysis has been run.<br>Connect the model API to produce real predictions.</p>
+            <p>No analysis has been run.<br>Start the model API, then upload a CSV.</p>
           </div>
         </div>
         <button class="btn btn-secondary" id="demoButton" style="width:100%;margin-top:12px">Preview demo result</button>
-        <p class="hint">Demo results are illustrative only. They are not generated by your trained model.</p>
+        <p class="hint" id="demoHint">Demo results are illustrative only. They are not generated by your trained model.</p>
       </article>
     </section>
 
     <section id="explainability" class="grid section-grid">
       <article class="card">
-        <div class="card-heading"><h3>Explainable AI · SHAP</h3><span class="tag">SAVED ANALYSIS</span></div>
-        <p class="subtitle">Top features from your existing SHAP importance analysis.</p>
-        <div id="features">
-          <div class="feature"><div class="feature-top"><span>dst_host_srv_count</span><span>100%</span></div><div class="bar"><div class="bar-fill" style="width:100%"></div></div></div>
-          <div class="feature"><div class="feature-top"><span>serror_rate</span><span>~82%</span></div><div class="bar"><div class="bar-fill" style="width:82%"></div></div></div>
-          <div class="feature"><div class="feature-top"><span>flag_SF</span><span>~70%</span></div><div class="bar"><div class="bar-fill" style="width:70%"></div></div></div>
-          <div class="feature"><div class="feature-top"><span>protocol_type_tcp</span><span>~55%</span></div><div class="bar"><div class="bar-fill" style="width:55%"></div></div></div>
-          <div class="feature"><div class="feature-top"><span>service_private</span><span>~44%</span></div><div class="bar"><div class="bar-fill" style="width:44%"></div></div></div>
-          <div class="feature"><div class="feature-top"><span>dst_host_error_rate</span><span>~35%</span></div><div class="bar"><div class="bar-fill" style="width:35%"></div></div></div>
-        </div>
-        <div class="notice"><strong>How to interpret this</strong><p>Bars show relative mean absolute SHAP importance, normalized for display. They do not indicate whether a feature raises or lowers an individual prediction, and they do not establish causation.</p></div>
+        <div class="card-heading"><h3>Explainable AI · SHAP</h3><span class="tag" id="shapTag">SAVED ANALYSIS</span></div>
+        <p class="subtitle">Top features from your saved SHAP importance analysis.</p>
+        <div id="features"></div>
+        <div class="notice"><strong>How to interpret this</strong><p>Bars show mean absolute SHAP importance relative to the top feature. They do not indicate whether a feature raises or lowers an individual prediction, and they do not establish causation.</p></div>
       </article>
       <article class="card" id="about">
         <div class="card-heading"><h3>Model Overview</h3><span class="tag">PROJECT INFO</span></div>
@@ -267,72 +280,256 @@ h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
         <div class="feature"><div class="feature-top"><span>Hyperparameter search</span><strong>ALO-inspired</strong></div></div>
         <div class="feature"><div class="feature-top"><span>Model</span><strong>CNN + BiGRU + Attention</strong></div></div>
         <div class="feature"><div class="feature-top"><span>Explainability</span><strong>SHAP</strong></div></div>
-        <div class="notice"><strong>Evaluation transparency</strong><p>In the current test evaluation, anomaly recall was approximately 60.6%. This prototype is for research and demonstration, not production security decisions.</p></div>
+        <div class="notice"><strong>Evaluation transparency</strong><p id="evalNote">In the saved test evaluation on KDDTest+, accuracy was 82.3% and anomaly recall was approximately 74.4%. This prototype is for research and demonstration, not production security decisions.</p></div>
       </article>
     </section>
 
     <div class="footer">
       ENHANCED IDS · EXPLAINABLE AI FOR INTRUSION DETECTION<br>
-      Research prototype · Real-time detection is not enabled
+      Research prototype · Batch analysis of uploaded CSV files
     </div>
   </main>
 </div>
 
 <script>
+// Address of the FastAPI backend. Override by defining window.IDS_API_BASE before this script if needed.
+const API_BASE = (window.IDS_API_BASE || "http://127.0.0.1:8000").replace(/\/$/, "");
+
 const $ = (id) => document.getElementById(id);
 const input = $("csvInput");
 const dropZone = $("dropZone");
+let apiOnline = false;
+let selectedFile = null;
+let metaLoaded = false;
 
-$("chooseFile").addEventListener("click", () => input.click());
-
-input.addEventListener("change", () => {
-  const file = input.files[0];
-  $("fileName").textContent = file ? "Selected: " + file.name : "";
-  if (file) {
-    $("resultBox").innerHTML =
-      '<div class="result-placeholder"><div class="big-icon">✓</div>' +
-      '<p><strong style="color:#edf3ff">' + escapeHtml(file.name) +
-      '</strong><br>File selected locally. No prediction was made because the API is not connected.</p></div>';
-  }
-});
+// Static fallback for the SHAP card (top features from the saved SHAP analysis of the current model).
+// Used only when the API is unreachable; it is replaced by live data when connected.
+const FALLBACK_SHAP = [
+  ["service_http", 100.0], ["service_private", 71.7], ["dst_host_rerror_rate", 65.0], ["dst_host_count", 64.5], ["dst_host_srv_rerror_rate", 40.6], ["rerror_rate", 37.2]
+];
 
 function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
 }
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const pct = (x, d = 1) => (Number(x) * 100).toFixed(d) + "%";
 
-["dragenter", "dragover"].forEach(eventName => {
-  dropZone.addEventListener(eventName, event => {
-    event.preventDefault();
-    dropZone.classList.add("drag");
-  });
-});
-["dragleave", "drop"].forEach(eventName => {
-  dropZone.addEventListener(eventName, event => {
-    event.preventDefault();
-    dropZone.classList.remove("drag");
-  });
-});
+/* ---------- connection state ---------- */
+function setApiState(online, detail) {
+  apiOnline = online;
+  const badge = $("apiBadge");
+  badge.classList.toggle("online", online);
+  badge.textContent = online ? "● API CONNECTED · MODEL LOADED" : "● API NOT CONNECTED";
+  $("apiTag").textContent = online ? "LIVE API: ON" : "LIVE API: OFF";
+  $("apiTag").classList.toggle("online", online);
+  $("sideDot").classList.toggle("off", !online);
+  $("sideTitle").textContent = online ? "Model API connected" : "Frontend running";
+  $("sideText").textContent = online
+    ? "Predictions come from your trained model."
+    : (detail || "Demo interface only. Model API is not connected.");
+  $("demoButton").classList.toggle("hidden", online);
+  $("demoHint").classList.toggle("hidden", online);
+  $("privacyNote").textContent = "Privacy note: the file is sent only to your own API (" + API_BASE +
+    ") when you click Analyze. Nothing is uploaded anywhere else.";
+  $("analyzeBtn").disabled = !(online && selectedFile);
+  if (!selectedFile && !$("resultBox").dataset.hasResult) {
+    $("resultBox").innerHTML = '<div class="result-placeholder"><div class="big-icon">⌁</div><p>No analysis has been run.<br>' +
+      (online ? "Upload a CSV and click Analyze traffic." : "Start the model API, then upload a CSV.") + "</p></div>";
+  }
+}
+
+async function fetchJson(path, options, timeoutMs = 4000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch(API_BASE + path, Object.assign({ signal: ctl.signal }, options || {}));
+    const body = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, body };
+  } finally { clearTimeout(timer); }
+}
+
+async function checkApi() {
+  try {
+    const { ok, body } = await fetchJson("/health");
+    if (ok && body.model_loaded && body.artifacts_loaded) {
+      setApiState(true);
+      if (!metaLoaded) { metaLoaded = true; loadModelInfo(); loadShap(); }
+      return true;
+    }
+    setApiState(false, "The API is running but the model is still loading.");
+  } catch (err) {
+    setApiState(false);
+  }
+  return false;
+}
+
+async function loadModelInfo() {
+  try {
+    const { ok, body } = await fetchJson("/model-info");
+    if (!ok) return;
+    $("selCount").textContent = body.selected_features;
+    $("selTotal").textContent = body.encoded_features;
+    const m = body.test_metrics || {};
+    if (m.accuracy !== undefined) {
+      $("evalNote").textContent = "In the saved test evaluation on KDDTest+, accuracy was " + pct(m.accuracy) +
+        ", anomaly precision " + pct(m.precision) + " and anomaly recall " + pct(m.recall) +
+        ". The model misses a substantial share of attacks, so this prototype is for research and demonstration, not production security decisions.";
+    }
+  } catch (err) { /* keep static text */ }
+}
+
+/* ---------- SHAP card ---------- */
+function renderShap(items, live) {
+  $("features").innerHTML = items.map(([name, percent]) =>
+    '<div class="feature"><div class="feature-top"><span>' + escapeHtml(name) + "</span><span>" +
+    Number(percent).toFixed(0) + '%</span></div><div class="bar"><div class="bar-fill" style="width:' +
+    Math.max(0, Math.min(100, Number(percent))) + '%"></div></div></div>').join("");
+  $("shapTag").textContent = live ? "LIVE FROM API" : "SAVED ANALYSIS";
+}
+async function loadShap() {
+  try {
+    const { ok, body } = await fetchJson("/shap?top=8");
+    if (ok && Array.isArray(body.features) && body.features.length) {
+      renderShap(body.features.map(f => [f.feature, f.percent_of_top]), true);
+    }
+  } catch (err) { /* keep fallback */ }
+}
+
+/* ---------- file selection ---------- */
+function setFile(file) {
+  selectedFile = file || null;
+  $("fileName").textContent = file ? "Selected: " + file.name + " (" + (file.size / 1024).toFixed(0) + " KB)" : "";
+  $("analyzeBtn").disabled = !(apiOnline && selectedFile);
+  $("resultBox").dataset.hasResult = "";
+  if (file) {
+    $("resultBox").innerHTML = '<div class="result-placeholder"><div class="big-icon">✓</div>' +
+      '<p><strong style="color:#edf3ff">' + escapeHtml(file.name) + "</strong><br>" +
+      (apiOnline ? "File ready. Click <b>Analyze traffic</b> to run the model."
+                 : "File selected locally. Start the API to analyze it.") + "</p></div>";
+  }
+}
+$("chooseFile").addEventListener("click", () => input.click());
+input.addEventListener("change", () => setFile(input.files[0]));
+
+["dragenter", "dragover"].forEach(name => dropZone.addEventListener(name, e => {
+  e.preventDefault(); dropZone.classList.add("drag");
+}));
+["dragleave", "drop"].forEach(name => dropZone.addEventListener(name, e => {
+  e.preventDefault(); dropZone.classList.remove("drag");
+}));
 dropZone.addEventListener("drop", event => {
   const file = event.dataTransfer.files[0];
   if (file && file.name.toLowerCase().endsWith(".csv")) {
     const transfer = new DataTransfer();
     transfer.items.add(file);
     input.files = transfer.files;
-    input.dispatchEvent(new Event("change"));
+    setFile(file);
   } else {
     $("fileName").textContent = "Please select a CSV file.";
   }
 });
 
+/* ---------- analysis ---------- */
+function noticeBox(kind, title, text) {
+  return '<div class="notice ' + kind + '"><strong>' + escapeHtml(title) + "</strong><p>" + escapeHtml(text) + "</p></div>";
+}
+
+function renderResult(d) {
+  const s = d.summary;
+  const hasAnom = s.anomalies > 0;
+  const hasActual = d.top_suspicious.length && d.top_suspicious[0].actual !== undefined;
+  const hasType = d.top_suspicious.length && d.top_suspicious[0].attack_type !== undefined;
+
+  let html = '<div class="result-state">MODEL PREDICTION · ' + fmt(s.total_rows) + " rows" +
+    (d.filename ? " · " + escapeHtml(d.filename) : "") + "</div>";
+  html += '<div class="result-label ' + (hasAnom ? "red" : "green") + '">' +
+    (hasAnom ? fmt(s.anomalies) + " anomalous row" + (s.anomalies === 1 ? "" : "s") : "No anomalies detected") + "</div>";
+  html += '<div class="result-description">' + pct(s.anomaly_rate) + " of rows scored at or above the " +
+    s.threshold + " anomaly threshold. Mean anomaly probability: " + Number(s.mean_anomaly_probability).toFixed(3) + ".</div>";
+  html += '<div class="splitbar"><div class="n" style="width:' + (100 - s.anomaly_rate * 100) + '%"></div><div class="a" style="width:' +
+    (s.anomaly_rate * 100) + '%"></div></div>';
+  html += '<div class="legend"><span class="green">Normal ' + fmt(s.normal) + '</span><span class="red">Anomaly ' + fmt(s.anomalies) + "</span></div>";
+
+  if (d.evaluation) {
+    const e = d.evaluation, c = e.confusion;
+    html += '<div class="section-title">EVALUATION AGAINST THE FILE\u2019S LABEL COLUMN</div>' +
+      '<div class="metric-grid">' +
+      [["Accuracy", e.accuracy], ["Precision", e.precision], ["Recall", e.recall], ["F1", e.f1]].map(m =>
+        '<div class="metric"><b>' + pct(m[1]) + "</b><span>" + m[0] + "</span></div>").join("") + "</div>" +
+      '<div class="result-description" style="margin-top:10px">Confusion matrix \u2014 true normal: ' + fmt(c.tn) + " correct, " + fmt(c.fp) +
+      " flagged as anomaly. True attacks: " + fmt(c.tp) + " detected, " + fmt(c.fn) + " missed.</div>";
+  }
+
+  html += '<div class="section-title">TOP 10 MOST SUSPICIOUS ROWS</div><div class="table-wrap"><table><thead><tr>' +
+    "<th>Row</th><th>Anomaly prob.</th><th>Verdict</th><th>Protocol</th><th>Service</th><th>Flag</th>" +
+    (hasType ? "<th>Actual attack</th>" : (hasActual ? "<th>Actual</th>" : "")) + "</tr></thead><tbody>" +
+    d.top_suspicious.map(r => "<tr><td>" + fmt(r.row) + "</td><td>" + Number(r.anomaly_probability).toFixed(3) +
+      '</td><td class="' + (r.prediction === "Anomaly" ? "red" : "green") + '">' + escapeHtml(r.prediction) + "</td><td>" +
+      escapeHtml(r.protocol_type) + "</td><td>" + escapeHtml(r.service) + "</td><td>" + escapeHtml(r.flag) + "</td>" +
+      (hasType ? "<td>" + escapeHtml(r.attack_type) + "</td>" : (hasActual ? "<td>" + escapeHtml(r.actual) + "</td>" : "")) +
+      "</tr>").join("") + "</tbody></table></div>";
+
+  if (d.warnings && d.warnings.length) {
+    html += noticeBox("warn", "Data notes", d.warnings.join(" "));
+  }
+  $("resultBox").innerHTML = html;
+  $("resultBox").dataset.hasResult = "1";
+}
+
+function renderError(message) {
+  $("resultBox").innerHTML = '<div class="result-state">ANALYSIS FAILED</div>' + noticeBox("error", "Could not analyze the file", message);
+  $("resultBox").dataset.hasResult = "1";
+}
+
+async function analyze() {
+  if (!selectedFile) return;
+  const btn = $("analyzeBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Analyzing…';
+  try {
+    const form = new FormData();
+    form.append("file", selectedFile);
+
+    let reply;
+    try {                                   // step 1: talk to the API
+      reply = await fetchJson("/predict-csv", { method: "POST", body: form }, 120000);
+    } catch (err) {
+      renderError("Could not reach the API at " + API_BASE + ". Make sure the backend is running.");
+      checkApi();
+      return;
+    }
+
+    if (!reply.ok) {                        // step 2: the API answered with an error
+      const detail = typeof reply.body.detail === "string" ? reply.body.detail
+        : (reply.body.detail ? JSON.stringify(reply.body.detail) : "The API returned status " + reply.status + ".");
+      renderError(detail);
+      return;
+    }
+
+    try {                                   // step 3: show the result
+      renderResult(reply.body);
+    } catch (err) {
+      renderError("The API replied, but the page could not display the result: " + err.message);
+    }
+  } finally {
+    btn.textContent = "Analyze traffic";
+    btn.disabled = !(apiOnline && selectedFile);
+  }
+}
+$("analyzeBtn").addEventListener("click", analyze);
+
 $("demoButton").addEventListener("click", () => {
   $("resultBox").innerHTML =
     '<div class="result-state">ILLUSTRATIVE DEMO · NOT A MODEL PREDICTION</div>' +
     '<div class="result-label cyan">Anomaly (demo)</div>' +
-    '<div class="result-description">This sample display demonstrates how a future result may appear. No network traffic was evaluated by the trained model.</div>' +
-    '<div class="notice"><strong>Next step</strong><p>Connect the FastAPI backend to replace this preview with an actual model prediction.</p></div>';
+    '<div class="result-description">This sample display shows how a result may appear. No network traffic was evaluated by the trained model.</div>' +
+    noticeBox("", "Next step", "Start the FastAPI backend to replace this preview with an actual model prediction.");
+  $("resultBox").dataset.hasResult = "1";
 });
+
+$("apiBadge").addEventListener("click", checkApi);
 
 document.querySelectorAll(".nav").forEach(button => {
   button.addEventListener("click", () => {
@@ -340,11 +537,17 @@ document.querySelectorAll(".nav").forEach(button => {
     button.classList.add("active");
     const target = $(button.dataset.target);
     if (target) {
-      target.scrollIntoView({behavior:"smooth", block:"start"});
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
       $("pageTitle").textContent = button.textContent.trim();
     }
   });
 });
+
+/* ---------- start ---------- */
+renderShap(FALLBACK_SHAP, false);
+setApiState(false, "Checking for the model API…");
+checkApi();
+setInterval(() => { if (!apiOnline) checkApi(); }, 8000);   // reconnect automatically once the API starts
 </script>
 </body>
 </html>
