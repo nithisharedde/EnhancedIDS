@@ -4,6 +4,7 @@ cd /d "%~dp0"
 
 if not exist ".venv\Scripts\activate.bat" goto :novenv
 if not exist "backend\main.py" goto :nomain
+if not exist "frontend\index.html" goto :nofront
 
 call ".venv\Scripts\activate.bat"
 
@@ -16,26 +17,17 @@ REM Is port 8000 already in use?
 netstat -ano | findstr ":8000 " | findstr "LISTENING" >nul
 if not errorlevel 1 goto :portbusy
 
-REM Find the web page
-set "PAGE="
-for %%P in ("%~dp0frontend\index.html" "%~dp0index.html" "%~dp0backend\index.html" "%~dp0public\index.html" "%~dp0static\index.html" "%~dp0web\index.html") do if not defined PAGE if exist "%%~P" set "PAGE=%%~P"
+REM The API serves the web page itself, so open it through the API address
+set "IDS_PAGE=http://127.0.0.1:8000/"
 
 echo Artifacts folder: %IDS_ARTIFACTS%
 echo Starting the Enhanced IDS API. Loading the model can take 10-30 seconds...
+echo The page will open automatically at %IDS_PAGE% once the API is ready.
 echo Keep this window open while you use the page. Close it to stop the API.
 echo.
 
-if not defined PAGE goto :nopage
-set "IDS_PAGE=%PAGE%"
-echo The page will open automatically once the API is ready.
-start "" /min powershell -NoProfile -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest 'http://127.0.0.1:8000/docs' -UseBasicParsing -TimeoutSec 2|Out-Null;break}catch{Start-Sleep 1}}; $q=[char]34; try{Start-Process msedge -ArgumentList ($q+$env:IDS_PAGE+$q)}catch{Start-Process $env:IDS_PAGE}"
-goto :run
+start "" /min powershell -NoProfile -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest 'http://127.0.0.1:8000/health' -UseBasicParsing -TimeoutSec 2|Out-Null;break}catch{Start-Sleep 1}}; try{Start-Process msedge -ArgumentList $env:IDS_PAGE}catch{Start-Process $env:IDS_PAGE}"
 
-:nopage
-echo NOTE: index.html was not found. The API will still start. Open your index.html manually.
-
-:run
-echo.
 cd backend
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
@@ -51,6 +43,11 @@ exit /b 1
 
 :nomain
 echo Could not find backend\main.py.
+pause
+exit /b 1
+
+:nofront
+echo Could not find frontend\index.html.
 pause
 exit /b 1
 

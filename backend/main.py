@@ -1,3 +1,5 @@
+import os
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -5,6 +7,7 @@ from typing import Any
 import tensorflow as tf
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 try:                                   # uvicorn main:app          (run from the backend folder)
@@ -19,6 +22,11 @@ except ImportError:                    # uvicorn backend.main:app  (run from the
     )
 
 MAX_UPLOAD_MB = 25
+FRONTEND_PAGE = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+
+# Only a few analyses at once, so several friends using the site cannot exhaust memory.
+MAX_CONCURRENT_ANALYSES = int(os.environ.get("IDS_MAX_CONCURRENT", "2"))
+_slots = threading.BoundedSemaphore(MAX_CONCURRENT_ANALYSES)
 
 
 @asynccontextmanager
@@ -41,13 +49,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Wide-open CORS is fine for a local prototype. Restrict allow_origins before any real deployment.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS. Local default is "*" so a page opened from a file still works.
+# When the page is served by this API (the deployed setup) it is same-origin and needs no CORS:
+# set IDS_ALLOWED_ORIGINS to an empty value (the Dockerfile does) or to a comma-separated list of sites.
+_origins = [o.strip() for o in os.environ.get("IDS_ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+if _origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
 
 
 class PredictRequest(BaseModel):
@@ -62,8 +74,10 @@ def _ready():
     return model, art
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def home():
+    if FRONTEND_PAGE.is_file():
+        return FileResponse(FRONTEND_PAGE, media_type="text/html")
     return {"message": "Enhanced IDS API is running", "docs": "/docs"}
 
 
@@ -116,15 +130,23 @@ def shap_importance(top: int = 10):
     ]}
 
 
+def _busy():
+    return HTTPException(status_code=503, detail="The server is busy analysing other files. Please try again in a few seconds.")
+
+
 @app.post("/predict")
 def predict(request: PredictRequest):
     """Predict for rows sent as JSON: {"records": [{"duration": 0, "protocol_type": "tcp", ...}]}"""
     model, art = _ready()
+    if not _slots.acquire(blocking=False):
+        raise _busy()
     try:
         df = records_to_frame(request.records, art)
         return analyze(df, model, art, detail_rows=len(df))
     except IDSInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    finally:
+        _slots.release()
 
 
 @app.post("/predict-csv")
@@ -134,10 +156,14 @@ def predict_csv(file: UploadFile = File(...)):
     data = file.file.read(MAX_UPLOAD_MB * 1024 * 1024 + 1)
     if len(data) > MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(status_code=413, detail=f"File is larger than {MAX_UPLOAD_MB} MB.")
+    if not _slots.acquire(blocking=False):
+        raise _busy()
     try:
         df = parse_csv(data, art)
         result = analyze(df, model, art)
     except IDSInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    finally:
+        _slots.release()
     result["filename"] = file.filename
     return result

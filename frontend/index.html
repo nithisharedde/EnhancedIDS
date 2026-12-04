@@ -267,8 +267,8 @@ td { padding: 7px 8px; border-bottom: 1px solid #1b2840; white-space: nowrap; }
 
     <section id="explainability" class="grid section-grid">
       <article class="card">
-        <div class="card-heading"><h3>Explainable AI · SHAP</h3><span class="tag" id="shapTag">SAVED ANALYSIS</span></div>
-        <p class="subtitle">Top features from your saved SHAP importance analysis.</p>
+        <div class="card-heading"><h3>Explainable AI · SHAP</h3><span class="tag" id="shapTag">REFERENCE ANALYSIS</span></div>
+        <p class="subtitle">Precomputed global SHAP feature importance. These values are reference explanations, not per-upload explanations.</p>
         <div id="features"></div>
         <div class="notice"><strong>How to interpret this</strong><p>Bars show mean absolute SHAP importance relative to the top feature. They do not indicate whether a feature raises or lowers an individual prediction, and they do not establish causation.</p></div>
       </article>
@@ -293,7 +293,9 @@ td { padding: 7px 8px; border-bottom: 1px solid #1b2840; white-space: nowrap; }
 
 <script>
 // Address of the FastAPI backend. Override by defining window.IDS_API_BASE before this script if needed.
-const API_BASE = (window.IDS_API_BASE || "http://127.0.0.1:8000").replace(/\/$/, "");
+// When the page is served by the API (deployed or http://127.0.0.1:8000) it talks to the same address.
+// Only when opened straight from a file does it fall back to the local API.
+const API_BASE = (window.IDS_API_BASE || (location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin)).replace(/\/$/, "");
 
 const $ = (id) => document.getElementById(id);
 const input = $("csvInput");
@@ -331,8 +333,9 @@ function setApiState(online, detail) {
     : (detail || "Demo interface only. Model API is not connected.");
   $("demoButton").classList.toggle("hidden", online);
   $("demoHint").classList.toggle("hidden", online);
-  $("privacyNote").textContent = "Privacy note: the file is sent only to your own API (" + API_BASE +
-    ") when you click Analyze. Nothing is uploaded anywhere else.";
+  $("privacyNote").textContent = (location.protocol === "file:" || /^https?:\/\/(127\.0\.0\.1|localhost)/.test(API_BASE))
+    ? "Privacy note: the file is sent only to your own API (" + API_BASE + ") when you click Analyze. Nothing is uploaded anywhere else."
+    : "Privacy note: when you click Analyze, the file is sent to this website's server for analysis. Please use only non-sensitive sample data, such as NSL-KDD files.";
   $("analyzeBtn").disabled = !(online && selectedFile);
   if (!selectedFile && !$("resultBox").dataset.hasResult) {
     $("resultBox").innerHTML = '<div class="result-placeholder"><div class="big-icon">⌁</div><p>No analysis has been run.<br>' +
