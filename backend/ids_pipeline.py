@@ -4,7 +4,8 @@ Data pipeline for the Enhanced IDS backend.
 Everything here is plain pandas / numpy / scikit-learn, so it can be tested without TensorFlow.
 It reproduces, step by step, the preprocessing used in the training notebook:
 
-    raw 41 columns -> median-fill numerics -> one-hot encode (service/protocol/flag)
+    (improved model: raw 41 columns -> log1p on 7 heavy-tailed columns -> one-hot -> StandardScaler -> selected features)
+    (original model, below:) raw 41 columns -> median-fill numerics -> one-hot encode (service/protocol/flag)
     -> mean-range normalisation (training statistics) -> keep the 54 MVO-selected features
     -> reshape to (rows, 54, 1)
 """
@@ -25,6 +26,7 @@ from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_sc
 THRESHOLD = 0.5            # the threshold used for the saved test metrics
 MAX_ROWS = 50_000          # safety limit per request
 KNOWN_MODEL_FILES = ["final_cnn_bigru_attention_alo.keras", "final_ids_model.keras"]
+IMPROVED_FILE = "ids_preprocessor.joblib"   # written by Improved_IDS_Pipeline.ipynb (log1p + StandardScaler + threshold)
 
 
 class IDSInputError(ValueError):
@@ -105,10 +107,15 @@ class Artifacts:
     test_metrics: dict
     shap: pd.DataFrame
     layout: str = "full"
+    threshold: float = THRESHOLD     # decision threshold (the improved notebook saves its own)
+    scaler: Any = None               # fitted StandardScaler (improved layout only)
+    log_cols: list = None            # columns that get log1p (improved layout only)
 
     @classmethod
     def load(cls, folder: Path) -> "Artifacts":
         folder = Path(folder)
+        if (folder / IMPROVED_FILE).exists():          # the Improved_IDS_Pipeline.ipynb model
+            return cls._load_improved(folder)
         missing_min = [f for f in MINIMAL_FILES if not (folder / f).exists()]
         missing_full = [f for f in FULL_FILES if not (folder / f).exists()]
         # The teammate's files are preferred: they belong to the CNN-BiGRU-Attention-ALO model.
@@ -159,6 +166,34 @@ class Artifacts:
                   selected=selected, raw_cols=list(j("raw_feature_columns")), cat_cols=list(j("categorical_columns")),
                   num_cols=list(j("numeric_columns")), encoded_cols=list(j("encoded_feature_columns")),
                   metadata=metadata, test_metrics=metrics, shap=shap, layout="full")
+        art._check()
+        return art
+
+    @classmethod
+    def _load_improved(cls, folder: Path) -> "Artifacts":
+        p = joblib.load(folder / IMPROVED_FILE)
+        num_cols, cat_cols = list(p["num"]), list(p["cat"])
+        encoded_cols = list(p["feature_names"])
+        selected = [encoded_cols[int(i)] for i in p["FEATS"]]
+        scaler = p["sc"]
+        # missing numeric values are filled with the training mean (already in log space for log columns)
+        medians = pd.Series(np.asarray(scaler.mean_, dtype="float64")[:len(num_cols)], index=num_cols)
+        metadata, _, shap = cls._optional_parts(folder, selected, {})
+        metadata = dict(metadata)
+        metadata["feature_selection"] = "none (all features)" if len(selected) == len(encoded_cols) else "MVO"
+        metadata["hyperparameter_search"] = "ALO"
+        metadata["best_hyperparameters"] = _read_json(folder / "alo_best_hp.json", None)
+        metrics = _read_json(folder / "test_metrics.json", {"note": "test_metrics.json not found in the artifacts folder"})
+        # the improved model must be used with ITS preprocessing, so prefer its own file name
+        # even if an older .keras file is also sitting in the same folder
+        model_path = folder / "final_ids_model.keras"
+        if not model_path.exists():
+            model_path = find_model_file(folder)
+        art = cls(folder=folder, model_path=model_path, encoder=p["enc"],
+                  medians=medians, means=pd.Series(dtype="float64"), ranges=pd.Series(dtype="float64"),
+                  selected=selected, raw_cols=list(RAW_COLUMNS), cat_cols=cat_cols, num_cols=num_cols,
+                  encoded_cols=encoded_cols, metadata=metadata, test_metrics=metrics, shap=shap,
+                  layout="improved", threshold=float(p["THR"]), scaler=scaler, log_cols=list(p["log_cols"]))
         art._check()
         return art
 
@@ -249,7 +284,11 @@ def preprocess(raw: pd.DataFrame, art: Artifacts) -> np.ndarray:
     raw = raw[art.raw_cols].copy()
 
     num = raw[art.num_cols].apply(pd.to_numeric, errors="coerce")
-    num = num.replace([np.inf, -np.inf], np.nan).fillna(art.medians)
+    num = num.replace([np.inf, -np.inf], np.nan)
+    if art.layout == "improved":
+        for c in art.log_cols:
+            num[c] = np.log1p(num[c].clip(lower=0))
+    num = num.fillna(art.medians)
 
     cat = raw[art.cat_cols].astype(str).apply(lambda s: s.str.strip())
     cat_arr = art.encoder.transform(cat)
@@ -259,7 +298,11 @@ def preprocess(raw: pd.DataFrame, art: Artifacts) -> np.ndarray:
                           index=raw.index)
 
     encoded = pd.concat([num, cat_df], axis=1).reindex(columns=art.encoded_cols, fill_value=0)
-    normalised = ((encoded - art.means) / art.ranges).astype(np.float32)
+    if art.layout == "improved":      # log1p (above) -> StandardScaler fitted on the training split
+        normalised = pd.DataFrame(art.scaler.transform(encoded.to_numpy()).astype(np.float32),
+                                  columns=art.encoded_cols, index=encoded.index)
+    else:                             # original pipeline: mean-range normalisation
+        normalised = ((encoded - art.means) / art.ranges).astype(np.float32)
     selected = normalised[art.selected]
     return selected.to_numpy(np.float32)[..., np.newaxis]
 
@@ -288,7 +331,9 @@ def _actual_from_label(series: pd.Series):
 
 
 def analyze(df: pd.DataFrame, model, art: Artifacts,
-            threshold: float = THRESHOLD, detail_rows: int = 200) -> dict:
+            threshold: float | None = None, detail_rows: int = 200) -> dict:
+    if threshold is None:
+        threshold = art.threshold
     X = preprocess(df, art)
     probs = np.asarray(model.predict(X, batch_size=1024, verbose=0)).reshape(-1)
     if not np.all(np.isfinite(probs)):

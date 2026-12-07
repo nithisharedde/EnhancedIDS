@@ -5,552 +5,152 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Enhanced IDS | Cybersecurity Intelligence</title>
 <style>
-:root {
-  --bg: #080d18;
-  --panel: #101827;
-  --panel2: #141f31;
-  --line: #253247;
-  --text: #edf3ff;
-  --muted: #8998b0;
-  --cyan: #45d6e9;
-  --green: #4ce0a0;
-  --red: #ff6b7e;
-  --purple: #a78bfa;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-}
-button, input { font: inherit; }
-button { cursor: pointer; }
-.app { display: flex; min-height: 100vh; }
-.sidebar {
-  width: 245px;
-  background: #0c1321;
-  border-right: 1px solid var(--line);
-  padding: 25px 17px;
-  flex-shrink: 0;
-}
-.brand { display: flex; align-items: center; gap: 12px; padding: 0 7px 30px; }
-.brand-icon {
-  width: 43px; height: 43px; border-radius: 13px;
-  background: #143044; color: var(--cyan);
-  display: grid; place-items: center; font-size: 24px;
-}
-.brand h2 { font-size: 16px; margin: 0 0 4px; }
-.brand small { color: var(--muted); font-size: 11px; }
-.nav-label {
-  color: #64738b; font-size: 10px; font-weight: 800;
-  letter-spacing: 1.7px; padding: 13px 11px;
-}
-.nav {
-  display: flex; gap: 12px; align-items: center;
-  width: 100%; padding: 13px 12px; margin: 3px 0;
-  color: var(--muted); border: 0; border-radius: 9px;
-  background: transparent; text-align: left;
-}
-.nav span { font-size: 17px; width: 22px; }
-.nav:hover, .nav.active { background: #17263a; color: var(--cyan); }
-.sidebar-bottom {
-  margin-top: 40px; padding: 14px;
-  border: 1px solid var(--line); border-radius: 12px;
-  background: #101a2a;
-}
-.sidebar-bottom strong { font-size: 12px; }
-.sidebar-bottom p { color: var(--muted); font-size: 11px; line-height: 1.6; }
-.status-dot {
-  display: inline-block; width: 7px; height: 7px;
-  border-radius: 50%; background: var(--green); margin-right: 7px;
-}
-.status-dot.off { background: #ffcf7c; }
-main { min-width: 0; flex: 1; padding: 27px 32px 40px; }
-.topbar {
-  display: flex; align-items: center;
-  justify-content: space-between; gap: 15px; margin-bottom: 30px;
-}
-.eyebrow { color: var(--cyan); font-size: 10px; letter-spacing: 2px; font-weight: 800; }
-h1 { font-size: clamp(24px, 3vw, 32px); margin: 9px 0; letter-spacing: -.8px; }
-.subtitle { color: var(--muted); font-size: 13px; line-height: 1.6; }
-.demo-badge {
-  border: 1px solid #765b2d; color: #ffcf7c;
-  background: #302516; border-radius: 8px;
-  padding: 10px 13px; font-size: 11px; font-weight: 700;
-  white-space: nowrap; cursor: pointer;
-}
-.demo-badge.online { border-color: #1f6b4f; color: #7ff0c0; background: #10291f; }
-.grid { display: grid; gap: 17px; }
-.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 25px 0; }
-.card {
-  background: var(--panel); border: 1px solid var(--line);
-  border-radius: 15px; padding: 20px; min-width: 0;
-}
-.stat-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.stat-label { color: var(--muted); font-size: 12px; }
-.stat-icon {
-  width: 35px; height: 35px; display: grid; place-items: center;
-  border-radius: 10px; background: #182b40; color: var(--cyan);
-}
-.stat-value { font-size: 29px; font-weight: 750; margin: 18px 0 8px; }
-.stat-note { color: var(--muted); font-size: 11px; }
-.cyan { color: var(--cyan); }
-.green { color: var(--green); }
-.red { color: var(--red); }
-.purple { color: var(--purple); }
-.content-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.card-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 7px; }
-.card h3 { font-size: 15px; margin: 0; }
-.tag {
-  font-size: 10px; color: var(--muted); padding: 6px 9px;
-  border: 1px solid var(--line); border-radius: 6px; white-space: nowrap;
-}
-.tag.online { color: #7ff0c0; border-color: #1f6b4f; }
-.upload {
-  border: 1px dashed #38506c; border-radius: 12px;
-  padding: 27px 15px; text-align: center;
-  margin-top: 20px; background: #0d1625;
-  transition: .2s;
-}
-.upload.drag { border-color: var(--cyan); background: #112438; }
-.upload-symbol { font-size: 30px; margin-bottom: 12px; }
-.upload h4 { margin: 0 0 8px; font-size: 14px; }
-.upload p { font-size: 11px; color: var(--muted); line-height: 1.7; }
-.btn {
-  border: 0; border-radius: 8px; padding: 11px 15px;
-  font-size: 12px; font-weight: 750;
-}
-.btn-primary { background: var(--cyan); color: #06131c; }
-.btn-secondary { background: #1b2a40; color: var(--text); border: 1px solid var(--line); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
-.file-name { font-size: 12px; color: var(--cyan); margin: 10px 0; overflow-wrap: anywhere; }
-.hint { font-size: 11px; line-height: 1.7; color: var(--muted); margin-top: 16px; }
-.result-box {
-  border: 1px solid var(--line); background: #0c1523;
-  border-radius: 12px; padding: 19px; margin-top: 20px;
-}
-.result-state { color: var(--muted); font-size: 11px; margin-bottom: 14px; overflow-wrap: anywhere; }
-.result-label { font-size: 23px; font-weight: 800; margin: 9px 0; }
-.result-description { color: var(--muted); font-size: 12px; line-height: 1.7; }
-.result-placeholder { text-align: center; padding: 20px 5px; }
-.result-placeholder .big-icon { font-size: 30px; color: #53647c; }
-.result-placeholder p { color: var(--muted); font-size: 12px; line-height: 1.8; }
-.section-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 17px; }
-.feature { margin-top: 21px; }
-.feature-top { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; margin-bottom: 9px; }
-.feature-top span:first-child { overflow-wrap: anywhere; }
-.bar { height: 6px; background: #253247; border-radius: 10px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #2e9ebc, #52ddeb); }
-.notice { border-left: 3px solid var(--purple); background: #18182d; padding: 12px; border-radius: 0 8px 8px 0; margin-top: 20px; }
-.notice.warn { border-left-color: #ffcf7c; background: #2a2314; }
-.notice.error { border-left-color: var(--red); background: #2a1620; }
-.notice strong { font-size: 11px; }
-.notice p { font-size: 11px; color: var(--muted); line-height: 1.7; margin: 6px 0 0; }
-.footer { text-align: center; color: #65758d; font-size: 10px; margin-top: 27px; line-height: 1.8; }
-.hidden { display: none !important; }
-.splitbar { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: #253247; margin: 16px 0 6px; }
-.splitbar .n { background: var(--green); }
-.splitbar .a { background: var(--red); }
-.legend { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
-.section-title { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #64738b; margin: 22px 0 4px; }
-.table-wrap { overflow-x: auto; margin-top: 8px; }
-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-th { color: var(--muted); text-align: left; font-weight: 700; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-td { padding: 7px 8px; border-bottom: 1px solid #1b2840; white-space: nowrap; }
-.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.metric { background: #101b2d; border: 1px solid var(--line); border-radius: 9px; padding: 10px 6px; text-align: center; }
-.metric b { display: block; font-size: 16px; margin-bottom: 3px; }
-.metric span { font-size: 10px; color: var(--muted); }
-.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #06131c; border-top-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media(max-width:1050px) {
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .content-grid, .section-grid { grid-template-columns: 1fr; }
-}
-@media(max-width:700px) {
-  .sidebar { display: none; }
-  main { padding: 22px 15px 30px; }
-  .topbar { align-items: flex-start; flex-direction: column; }
-  .stats { gap: 10px; }
-  .card { padding: 15px; }
-  .stat-value { font-size: 25px; }
-  .demo-badge { white-space: normal; }
-  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+:root{--bg:#080d18;--side:#0c1422;--panel:#101b2b;--panel2:#142238;--line:#26364d;--text:#edf4ff;--muted:#91a0b7;--cyan:#45d6e9;--green:#4ce0a0;--red:#ff7184;--purple:#b39aff;--amber:#ffd080}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;background:radial-gradient(circle at 15% 15%,#123047 0,transparent 38%),var(--bg)}
+.auth-intro{padding:9vh 9%;display:flex;flex-direction:column;justify-content:center}.brand{display:flex;align-items:center;gap:12px;margin-bottom:55px}.brand-icon{width:46px;height:46px;border-radius:14px;background:#14364a;color:var(--cyan);display:grid;place-items:center;font-size:26px}.brand h2{font-size:17px;margin:0 0 4px}.brand small{font-size:10px;color:var(--muted);letter-spacing:1.5px}.auth-intro .eyebrow,.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:800}.auth-intro h1{font-size:clamp(34px,5vw,58px);line-height:1.08;max-width:650px;margin:18px 0}.auth-intro p{max-width:570px;color:var(--muted);line-height:1.8;font-size:14px}.auth-points{display:grid;gap:14px;margin-top:30px;color:#c9d7e9;font-size:13px}.auth-points span{color:var(--green);margin-right:9px}
+.auth-panel-wrap{display:grid;place-items:center;padding:30px}.auth-panel{width:min(430px,100%);background:rgba(16,27,43,.94);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 25px 80px #0005}.auth-panel h2{font-size:24px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px;line-height:1.7}.field{margin-top:18px}.field label{display:block;color:#c6d3e5;font-size:11px;font-weight:700;margin-bottom:8px}.field input{width:100%;background:#091321;border:1px solid #2a3b53;border-radius:9px;color:var(--text);padding:13px 12px;outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #45d6e91a}.btn{border:0;border-radius:9px;padding:12px 16px;font-size:12px;font-weight:800}.btn-primary{background:var(--cyan);color:#06131c}.btn-secondary{background:#1b2b42;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.auth-submit{width:100%;margin-top:22px}.auth-switch{text-align:center;margin-top:18px;font-size:12px;color:var(--muted)}.link-btn{border:0;background:none;color:var(--cyan);font-weight:700}.auth-message{margin-top:14px;font-size:12px;line-height:1.6;color:var(--red);min-height:18px}.auth-message.ok{color:var(--green)}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:var(--side);border-right:1px solid var(--line);padding:25px 17px;flex-shrink:0;display:flex;flex-direction:column}.sidebar .brand{padding:0 7px 30px;margin:0}.nav-label{color:#687991;font-size:10px;font-weight:800;letter-spacing:1.7px;padding:17px 11px 9px}.nav{display:flex;gap:12px;align-items:center;width:100%;padding:13px 12px;margin:3px 0;color:var(--muted);border:0;border-radius:9px;background:transparent;text-align:left;font-size:12px}.nav span{font-size:17px;width:22px}.nav:hover,.nav.active{background:#17283e;color:var(--cyan)}.sidebar-bottom{margin-top:auto;padding:14px;border:1px solid var(--line);border-radius:12px;background:#101a2a}.sidebar-bottom strong{font-size:12px}.sidebar-bottom p{color:var(--muted);font-size:11px;line-height:1.6}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}.status-dot.off{background:var(--amber)}
+main{min-width:0;flex:1;padding:27px 32px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font-size:clamp(24px,3vw,32px);margin:9px 0;letter-spacing:-.8px}.subtitle{color:var(--muted);font-size:13px;line-height:1.7}.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.user-chip{font-size:11px;color:#d7e3f2;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.api-badge{border:1px solid #765b2d;color:var(--amber);background:#302516;border-radius:8px;padding:10px 13px;font-size:10px;font-weight:800;white-space:nowrap}.api-badge.online{border-color:#1f6b4f;color:#7ff0c0;background:#10291f}
+.page{display:none}.page.active{display:block}.grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0}.stat-top,.card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.stat-label{color:var(--muted);font-size:12px}.stat-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#182d43;color:var(--cyan)}.stat-value{font-size:28px;font-weight:800;margin:17px 0 7px}.stat-note{font-size:11px;color:var(--muted)}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}.purple{color:var(--purple)}.card h3{font-size:15px;margin:0}.tag{font-size:10px;color:var(--muted);padding:6px 9px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}.content-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.section-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:17px}
+.upload{border:1px dashed #38506c;border-radius:12px;padding:27px 15px;text-align:center;margin-top:20px;background:#0d1625}.upload.drag{border-color:var(--cyan);background:#112438}.upload-symbol{font-size:30px;margin-bottom:12px}.upload h4{margin:0 0 8px;font-size:14px}.upload p{font-size:11px;color:var(--muted);line-height:1.7}.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}.file-name{font-size:12px;color:var(--cyan);margin:10px 0;overflow-wrap:anywhere}.hint{font-size:11px;line-height:1.7;color:var(--muted);margin-top:16px}.result-box{border:1px solid var(--line);background:#0c1523;border-radius:12px;padding:19px;margin-top:20px}.result-state{color:var(--muted);font-size:11px;margin-bottom:14px;overflow-wrap:anywhere}.result-label{font-size:23px;font-weight:800;margin:9px 0}.result-description{color:var(--muted);font-size:12px;line-height:1.7}.placeholder{text-align:center;padding:22px 5px}.placeholder .big-icon{font-size:30px;color:#53647c}.placeholder p{color:var(--muted);font-size:12px;line-height:1.8}.splitbar{display:flex;height:10px;border-radius:10px;overflow:hidden;background:#253247;margin:16px 0 6px}.splitbar .n{background:var(--green)}.splitbar .a{background:var(--red)}.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.section-title{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#71829a;margin:22px 0 4px}.table-wrap{overflow-x:auto;margin-top:8px}table{width:100%;border-collapse:collapse;font-size:11px}th{color:var(--muted);text-align:left;font-weight:700;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:9px 8px;border-bottom:1px solid #1b2840;white-space:nowrap}.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.metric{background:#101b2d;border:1px solid var(--line);border-radius:9px;padding:10px 6px;text-align:center}.metric b{display:block;font-size:16px;margin-bottom:3px}.metric span{font-size:10px;color:var(--muted)}.feature{margin-top:20px}.feature-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:8px}.feature-top span:first-child{overflow-wrap:anywhere}.bar{height:7px;background:#253247;border-radius:10px;overflow:hidden}.bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#2e9ebc,#52ddeb)}.bar-fill.negative{background:linear-gradient(90deg,#9677d8,#c4a8ff)}.notice{border-left:3px solid var(--purple);background:#18182d;padding:12px;border-radius:0 8px 8px 0;margin-top:18px}.notice.warn{border-left-color:var(--amber);background:#2a2314}.notice.error{border-left-color:var(--red);background:#2a1620}.notice strong{font-size:11px}.notice p{font-size:11px;color:var(--muted);line-height:1.7;margin:6px 0 0}.select{width:100%;background:#091321;border:1px solid #2a3b53;color:var(--text);border-radius:8px;padding:11px;margin:12px 0}.footer{text-align:center;color:#65758d;font-size:10px;margin-top:27px;line-height:1.8}.spin{display:inline-block;width:12px;height:12px;border:2px solid #06131c;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.section-grid{grid-template-columns:1fr}}@media(max-width:760px){.auth-shell{grid-template-columns:1fr}.auth-intro{padding:35px 8% 10px}.auth-intro .brand{margin-bottom:25px}.auth-intro h1{font-size:36px}.auth-points{display:none}.auth-panel-wrap{padding:20px}.sidebar{width:65px;padding:15px 8px}.sidebar .brand{padding:0 0 25px}.sidebar .brand>div:last-child,.nav-label,.nav:not(.active){display:none}.nav{justify-content:center;padding:12px 4px;font-size:0}.nav span{font-size:18px}.sidebar-bottom{display:none}main{padding:20px 13px 30px}.topbar{align-items:flex-start;flex-direction:column}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">⬡</div>
-      <div><h2>Enhanced IDS</h2><small>AI SECURITY PLATFORM</small></div>
+<section id="authView" class="auth-shell">
+  <div class="auth-intro">
+    <div class="brand"><div class="brand-icon">⬡</div><div><h2>Enhanced IDS</h2><small>AI SECURITY PLATFORM</small></div></div>
+    <div class="eyebrow">CYBERSECURITY INTELLIGENCE / NSL-KDD</div>
+    <h1>Understand threats.<br><span class="cyan">Explain every prediction.</span></h1>
+    <p>An AI-powered intrusion detection research platform combining CNN-BiGRU attention, optimized feature selection and SHAP explainability.</p>
+    <div class="auth-points"><div><span>✓</span> Analyze NSL-KDD network traffic using your trained model</div><div><span>✓</span> Explore record-specific feature contributions</div><div><span>✓</span> Sign in with your own individual account</div></div>
+  </div>
+  <div class="auth-panel-wrap">
+    <div class="auth-panel">
+      <div id="loginPanel">
+        <h2>Welcome back</h2><div class="muted">Sign in to access your IDS workspace.</div>
+        <form id="loginForm">
+          <div class="field"><label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="username" required placeholder="you@example.com"></div>
+          <div class="field"><label for="loginPassword">PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter your password"></div>
+          <button class="btn btn-primary auth-submit" id="loginBtn" type="submit">Sign in</button>
+        </form>
+        <div class="auth-message" id="loginMessage"></div>
+        <div class="auth-switch">New here? <button class="link-btn" id="showRegister">Create an account</button></div>
+      </div>
+      <div id="registerPanel" class="hidden">
+        <h2>Create account</h2><div class="muted">Your account gives you a separate sign-in session.</div>
+        <form id="registerForm">
+          <div class="field"><label for="registerName">FULL NAME</label><input id="registerName" autocomplete="name" required minlength="2" maxlength="60" placeholder="Your name"></div>
+          <div class="field"><label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div class="field"><label for="registerPassword">PASSWORD</label><input id="registerPassword" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="At least 8 characters"></div>
+          <button class="btn btn-primary auth-submit" id="registerBtn" type="submit">Create account</button>
+        </form>
+        <div class="auth-message" id="registerMessage"></div>
+        <div class="auth-switch">Already registered? <button class="link-btn" id="showLogin">Sign in</button></div>
+      </div>
+      <div class="muted" style="margin-top:20px;text-align:center;font-size:10px">Research prototype · Use a unique password for this demonstration.</div>
     </div>
-    <div class="nav-label">WORKSPACE</div>
-    <button class="nav active" data-target="overview"><span>◫</span> Overview</button>
-    <button class="nav" data-target="scanner"><span>⌕</span> Traffic Analysis</button>
-    <button class="nav" data-target="explainability"><span>✳</span> Explainable AI</button>
-    <div class="nav-label">PROJECT</div>
-    <button class="nav" data-target="about"><span>ⓘ</span> About the Model</button>
-    <div class="sidebar-bottom">
-      <div><span class="status-dot off" id="sideDot"></span><strong id="sideTitle">Frontend running</strong></div>
-      <p id="sideText">Checking for the model API…</p>
-    </div>
-  </aside>
+  </div>
+</section>
 
+<div class="app hidden" id="appView">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">⬡</div><div><h2>Enhanced IDS</h2><small>AI SECURITY PLATFORM</small></div></div>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav active" data-page="overview"><span>◫</span> Overview</button>
+    <button class="nav" data-page="scanner"><span>⌕</span> Traffic Analysis</button>
+    <button class="nav" data-page="explainability"><span>✳</span> Explainable AI</button>
+    <div class="nav-label">PROJECT</div>
+    <button class="nav" data-page="about"><span>ⓘ</span> Model Information</button>
+    <div class="sidebar-bottom"><div><span class="status-dot off" id="sideDot"></span><strong id="sideTitle">Checking model</strong></div><p id="sideText">Connecting to the API…</p></div>
+  </aside>
   <main>
     <header class="topbar">
-      <div>
-        <div class="eyebrow">CYBERSECURITY INTELLIGENCE / NSL-KDD</div>
-        <h1 id="pageTitle">Intrusion Detection Dashboard</h1>
-        <div class="subtitle">Analyze network traffic and explore AI-assisted anomaly detection.</div>
-      </div>
-      <div class="demo-badge" id="apiBadge" title="Click to re-check the connection">● CHECKING API…</div>
+      <div><div class="eyebrow">CYBERSECURITY INTELLIGENCE / NSL-KDD</div><h1 id="pageTitle">Overview</h1><div class="subtitle" id="pageSubtitle">Monitor the intrusion detection model and explore your analysis workspace.</div></div>
+      <div class="top-actions"><div class="user-chip" id="userEmail">Signed in</div><div class="api-badge" id="apiBadge">● CHECKING API</div><button class="btn btn-secondary" id="logoutBtn">Log out</button></div>
     </header>
 
-    <section id="overview">
+    <section class="page active" id="page-overview">
       <div class="grid stats">
-        <article class="card">
-          <div class="stat-top"><span class="stat-label">Model architecture</span><span class="stat-icon">⌘</span></div>
-          <div class="stat-value" style="font-size:23px">CNN-BiGRU</div>
-          <div class="stat-note">With attention mechanism</div>
-        </article>
-        <article class="card">
-          <div class="stat-top"><span class="stat-label">Selected features</span><span class="stat-icon">◈</span></div>
-          <div class="stat-value"><span id="selCount">33</span><span class="cyan">/<span id="selTotal">122</span></span></div>
-          <div class="stat-note">MVO-inspired feature selection</div>
-        </article>
-        <article class="card">
-          <div class="stat-top"><span class="stat-label">Dataset</span><span class="stat-icon">▤</span></div>
-          <div class="stat-value">NSL-KDD</div>
-          <div class="stat-note">Binary classification</div>
-        </article>
-        <article class="card">
-          <div class="stat-top"><span class="stat-label">Explainability</span><span class="stat-icon">✳</span></div>
-          <div class="stat-value purple">SHAP</div>
-          <div class="stat-note">Feature contribution analysis</div>
-        </article>
+        <article class="card"><div class="stat-top"><span class="stat-label">Model architecture</span><span class="stat-icon">⌘</span></div><div class="stat-value" style="font-size:22px">CNN-BiGRU</div><div class="stat-note">With attention mechanism</div></article>
+        <article class="card"><div class="stat-top"><span class="stat-label">Selected features</span><span class="stat-icon">◈</span></div><div class="stat-value"><span id="selCount">—</span><span class="cyan"> / <span id="selTotal">—</span></span></div><div class="stat-note">Features used by the loaded model</div></article>
+        <article class="card"><div class="stat-top"><span class="stat-label">Dataset</span><span class="stat-icon">▤</span></div><div class="stat-value">NSL-KDD</div><div class="stat-note">Binary classification</div></article>
+        <article class="card"><div class="stat-top"><span class="stat-label">Explainability</span><span class="stat-icon">✳</span></div><div class="stat-value purple">SHAP</div><div class="stat-note">Global and local explanations</div></article>
+      </div>
+      <div class="grid content-grid">
+        <article class="card"><div class="card-heading"><h3>Start a traffic analysis</h3><span class="tag">MODEL WORKSPACE</span></div><p class="subtitle">Upload an NSL-KDD-style CSV to classify network traffic as Normal or Anomaly.</p><button class="btn btn-primary" style="margin-top:18px" data-go="scanner">Open Traffic Analysis →</button></article>
+        <article class="card"><div class="card-heading"><h3>Model evaluation</h3><span class="tag">KDDTEST+</span></div><div class="metric-grid"><div class="metric"><b id="metricAccuracy">—</b><span>Accuracy</span></div><div class="metric"><b id="metricPrecision">—</b><span>Precision</span></div><div class="metric"><b id="metricRecall">—</b><span>Recall</span></div><div class="metric"><b id="metricF1">—</b><span>F1-score</span></div></div><p class="hint">Saved test-set metrics from the trained model artifacts.</p></article>
       </div>
     </section>
 
-    <section id="scanner" class="grid content-grid">
-      <article class="card">
-        <div class="card-heading"><h3>Network Traffic Analysis</h3><span class="tag">CSV INPUT</span></div>
-        <p class="subtitle">Choose a CSV file of NSL-KDD-style network traffic records (41 features; the optional <code>label</code> and <code>difficulty</code> columns are accepted). Up to 50,000 rows.</p>
-        <div class="upload" id="dropZone">
-          <div class="upload-symbol">⇧</div>
-          <h4>Upload network traffic CSV</h4>
-          <p>Choose a file or drag it here<br>CSV format · header row optional</p>
-          <input id="csvInput" type="file" accept=".csv,text/csv" class="hidden">
-          <div class="btn-row">
-            <button class="btn btn-secondary" id="chooseFile">Choose CSV file</button>
-            <button class="btn btn-primary" id="analyzeBtn" disabled>Analyze traffic</button>
-          </div>
-          <div class="file-name" id="fileName"></div>
-        </div>
-        <div class="hint" id="privacyNote">Privacy note: the file is only sent to your own API when you click Analyze.</div>
-      </article>
-      <article class="card">
-        <div class="card-heading"><h3>Detection Result</h3><span class="tag" id="apiTag">LIVE API: OFF</span></div>
-        <div class="result-box" id="resultBox">
-          <div class="result-placeholder">
-            <div class="big-icon">⌁</div>
-            <p>No analysis has been run.<br>Start the model API, then upload a CSV.</p>
-          </div>
-        </div>
-        <button class="btn btn-secondary" id="demoButton" style="width:100%;margin-top:12px">Preview demo result</button>
-        <p class="hint" id="demoHint">Demo results are illustrative only. They are not generated by your trained model.</p>
-      </article>
+    <section class="page" id="page-scanner">
+      <div class="grid content-grid">
+        <article class="card"><div class="card-heading"><h3>Network Traffic Analysis</h3><span class="tag">CSV INPUT</span></div><p class="subtitle">Upload a CSV containing 41 NSL-KDD traffic features. Optional label and difficulty columns are accepted. Maximum 25 MB.</p>
+          <div class="upload" id="dropZone"><div class="upload-symbol">⇧</div><h4>Upload network traffic CSV</h4><p>Choose a file or drag it here<br>CSV format · header row optional</p><input id="csvInput" type="file" accept=".csv,text/csv" hidden><div class="btn-row"><button class="btn btn-secondary" id="chooseFile">Choose CSV file</button><button class="btn btn-primary" id="analyzeBtn" disabled>Analyze traffic</button></div><div class="file-name" id="fileName"></div></div>
+          <p class="hint" id="privacyNote">Your CSV is sent to this IDS server only when you click Analyze.</p>
+        </article>
+        <article class="card"><div class="card-heading"><h3>Detection Result</h3><span class="tag" id="apiTag">LIVE API: OFF</span></div><div class="result-box" id="resultBox"><div class="placeholder"><div class="big-icon">⌁</div><p>No analysis has been run.<br>Upload a CSV to begin.</p></div></div></article>
+      </div>
+      <article class="card" style="margin-top:17px"><div class="card-heading"><h3>Records available for explanation</h3><span class="tag">TOP SUSPICIOUS ROWS</span></div><p class="subtitle">After an analysis, choose one of these records in the Explainable AI page to calculate its individual SHAP values.</p><div class="table-wrap" id="recordTable"><p class="hint">No records yet.</p></div></article>
     </section>
 
-    <section id="explainability" class="grid section-grid">
-      <article class="card">
-        <div class="card-heading"><h3>Explainable AI · SHAP</h3><span class="tag" id="shapTag">REFERENCE ANALYSIS</span></div>
-        <p class="subtitle">Precomputed global SHAP feature importance. These values are reference explanations, not per-upload explanations.</p>
-        <div id="features"></div>
-        <div class="notice"><strong>How to interpret this</strong><p>Bars show mean absolute SHAP importance relative to the top feature. They do not indicate whether a feature raises or lowers an individual prediction, and they do not establish causation.</p></div>
-      </article>
-      <article class="card" id="about">
-        <div class="card-heading"><h3>Model Overview</h3><span class="tag">PROJECT INFO</span></div>
-        <div class="feature"><div class="feature-top"><span>Dataset</span><strong>NSL-KDD</strong></div></div>
-        <div class="feature"><div class="feature-top"><span>Prediction classes</span><strong>Normal / Anomaly</strong></div></div>
-        <div class="feature"><div class="feature-top"><span>Feature selection</span><strong>MVO-inspired</strong></div></div>
-        <div class="feature"><div class="feature-top"><span>Hyperparameter search</span><strong>ALO-inspired</strong></div></div>
-        <div class="feature"><div class="feature-top"><span>Model</span><strong>CNN + BiGRU + Attention</strong></div></div>
-        <div class="feature"><div class="feature-top"><span>Explainability</span><strong>SHAP</strong></div></div>
-        <div class="notice"><strong>Evaluation transparency</strong><p id="evalNote">In the saved test evaluation on KDDTest+, accuracy was 82.3% and anomaly recall was approximately 74.4%. This prototype is for research and demonstration, not production security decisions.</p></div>
-      </article>
+    <section class="page" id="page-explainability">
+      <div class="grid section-grid">
+        <article class="card"><div class="card-heading"><h3>Global SHAP importance</h3><span class="tag" id="shapTag">SAVED REFERENCE</span></div><p class="subtitle">Model-wide feature importance from the saved SHAP analysis, when available.</p><div id="globalFeatures"><p class="hint">No saved global SHAP file is available for this model.</p></div><div class="notice"><strong>Global explanation</strong><p>Mean absolute SHAP values describe overall feature influence across a dataset. They do not explain one specific prediction.</p></div></article>
+        <article class="card"><div class="card-heading"><h3>Explain an individual record</h3><span class="tag">LOCAL SHAP</span></div><p class="subtitle">Select one of the top suspicious records from your most recent CSV analysis.</p><select class="select" id="recordSelect"><option value="">Run a traffic analysis first</option></select><button class="btn btn-primary" id="explainBtn" disabled>Explain selected record</button><div id="localResult" class="result-box"><div class="placeholder"><div class="big-icon">✳</div><p>Local SHAP results will appear here.<br>Each record receives its own explanation.</p></div></div></article>
+      </div>
     </section>
 
-    <div class="footer">
-      ENHANCED IDS · EXPLAINABLE AI FOR INTRUSION DETECTION<br>
-      Research prototype · Batch analysis of uploaded CSV files
-    </div>
+    <section class="page" id="page-about">
+      <div class="grid content-grid">
+        <article class="card"><div class="card-heading"><h3>Model Overview</h3><span class="tag">PROJECT INFORMATION</span></div><div class="feature"><div class="feature-top"><span>Dataset</span><strong>NSL-KDD</strong></div></div><div class="feature"><div class="feature-top"><span>Prediction classes</span><strong>Normal / Anomaly</strong></div></div><div class="feature"><div class="feature-top"><span>Feature selection</span><strong id="featureSelection">MVO-inspired</strong></div></div><div class="feature"><div class="feature-top"><span>Hyperparameter search</span><strong id="hyperSearch">ALO-inspired</strong></div></div><div class="feature"><div class="feature-top"><span>Architecture</span><strong>CNN + BiGRU + Attention</strong></div></div><div class="feature"><div class="feature-top"><span>Explainability</span><strong>SHAP</strong></div></div></article>
+        <article class="card"><div class="card-heading"><h3>Technical details</h3><span class="tag">LIVE MODEL INFO</span></div><div class="feature"><div class="feature-top"><span>Raw input features</span><strong id="rawCount">—</strong></div></div><div class="feature"><div class="feature-top"><span>Encoded features</span><strong id="encodedCount">—</strong></div></div><div class="feature"><div class="feature-top"><span>Decision threshold</span><strong id="threshold">—</strong></div></div><div class="feature"><div class="feature-top"><span>Maximum rows/request</span><strong id="maxRows">—</strong></div></div><div class="notice warn"><strong>Research prototype</strong><p>This system is intended for academic research and demonstration. It should not be used as the sole basis for real-world security decisions.</p></div></article>
+      </div>
+    </section>
+    <div class="footer">ENHANCED IDS · EXPLAINABLE AI FOR INTRUSION DETECTION<br>Research prototype · Individual user sign-in · Batch analysis</div>
   </main>
 </div>
 
 <script>
-// Address of the FastAPI backend. Override by defining window.IDS_API_BASE before this script if needed.
-// When the page is served by the API (deployed or http://127.0.0.1:8000) it talks to the same address.
-// Only when opened straight from a file does it fall back to the local API.
-const API_BASE = (window.IDS_API_BASE || (location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin)).replace(/\/$/, "");
-
-const $ = (id) => document.getElementById(id);
-const input = $("csvInput");
-const dropZone = $("dropZone");
-let apiOnline = false;
-let selectedFile = null;
-let metaLoaded = false;
-
-// Static fallback for the SHAP card (top features from the saved SHAP analysis of the current model).
-// Used only when the API is unreachable; it is replaced by live data when connected.
-const FALLBACK_SHAP = [
-  ["service_http", 100.0], ["service_private", 71.7], ["dst_host_rerror_rate", 65.0], ["dst_host_count", 64.5], ["dst_host_srv_rerror_rate", 40.6], ["rerror_rate", 37.2]
-];
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
-}
-const fmt = (n) => Number(n).toLocaleString("en-US");
-const pct = (x, d = 1) => (Number(x) * 100).toFixed(d) + "%";
-
-/* ---------- connection state ---------- */
-function setApiState(online, detail) {
-  apiOnline = online;
-  const badge = $("apiBadge");
-  badge.classList.toggle("online", online);
-  badge.textContent = online ? "● API CONNECTED · MODEL LOADED" : "● API NOT CONNECTED";
-  $("apiTag").textContent = online ? "LIVE API: ON" : "LIVE API: OFF";
-  $("apiTag").classList.toggle("online", online);
-  $("sideDot").classList.toggle("off", !online);
-  $("sideTitle").textContent = online ? "Model API connected" : "Frontend running";
-  $("sideText").textContent = online
-    ? "Predictions come from your trained model."
-    : (detail || "Demo interface only. Model API is not connected.");
-  $("demoButton").classList.toggle("hidden", online);
-  $("demoHint").classList.toggle("hidden", online);
-  $("privacyNote").textContent = (location.protocol === "file:" || /^https?:\/\/(127\.0\.0\.1|localhost)/.test(API_BASE))
-    ? "Privacy note: the file is sent only to your own API (" + API_BASE + ") when you click Analyze. Nothing is uploaded anywhere else."
-    : "Privacy note: when you click Analyze, the file is sent to this website's server for analysis. Please use only non-sensitive sample data, such as NSL-KDD files.";
-  $("analyzeBtn").disabled = !(online && selectedFile);
-  if (!selectedFile && !$("resultBox").dataset.hasResult) {
-    $("resultBox").innerHTML = '<div class="result-placeholder"><div class="big-icon">⌁</div><p>No analysis has been run.<br>' +
-      (online ? "Upload a CSV and click Analyze traffic." : "Start the model API, then upload a CSV.") + "</p></div>";
-  }
-}
-
-async function fetchJson(path, options, timeoutMs = 4000) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeoutMs);
-  try {
-    const res = await fetch(API_BASE + path, Object.assign({ signal: ctl.signal }, options || {}));
-    const body = await res.json().catch(() => ({}));
-    return { ok: res.ok, status: res.status, body };
-  } finally { clearTimeout(timer); }
-}
-
-async function checkApi() {
-  try {
-    const { ok, body } = await fetchJson("/health");
-    if (ok && body.model_loaded && body.artifacts_loaded) {
-      setApiState(true);
-      if (!metaLoaded) { metaLoaded = true; loadModelInfo(); loadShap(); }
-      return true;
-    }
-    setApiState(false, "The API is running but the model is still loading.");
-  } catch (err) {
-    setApiState(false);
-  }
-  return false;
-}
-
-async function loadModelInfo() {
-  try {
-    const { ok, body } = await fetchJson("/model-info");
-    if (!ok) return;
-    $("selCount").textContent = body.selected_features;
-    $("selTotal").textContent = body.encoded_features;
-    const m = body.test_metrics || {};
-    if (m.accuracy !== undefined) {
-      $("evalNote").textContent = "In the saved test evaluation on KDDTest+, accuracy was " + pct(m.accuracy) +
-        ", anomaly precision " + pct(m.precision) + " and anomaly recall " + pct(m.recall) +
-        ". The model misses a substantial share of attacks, so this prototype is for research and demonstration, not production security decisions.";
-    }
-  } catch (err) { /* keep static text */ }
-}
-
-/* ---------- SHAP card ---------- */
-function renderShap(items, live) {
-  $("features").innerHTML = items.map(([name, percent]) =>
-    '<div class="feature"><div class="feature-top"><span>' + escapeHtml(name) + "</span><span>" +
-    Number(percent).toFixed(0) + '%</span></div><div class="bar"><div class="bar-fill" style="width:' +
-    Math.max(0, Math.min(100, Number(percent))) + '%"></div></div></div>').join("");
-  $("shapTag").textContent = live ? "LIVE FROM API" : "SAVED ANALYSIS";
-}
-async function loadShap() {
-  try {
-    const { ok, body } = await fetchJson("/shap?top=8");
-    if (ok && Array.isArray(body.features) && body.features.length) {
-      renderShap(body.features.map(f => [f.feature, f.percent_of_top]), true);
-    }
-  } catch (err) { /* keep fallback */ }
-}
-
-/* ---------- file selection ---------- */
-function setFile(file) {
-  selectedFile = file || null;
-  $("fileName").textContent = file ? "Selected: " + file.name + " (" + (file.size / 1024).toFixed(0) + " KB)" : "";
-  $("analyzeBtn").disabled = !(apiOnline && selectedFile);
-  $("resultBox").dataset.hasResult = "";
-  if (file) {
-    $("resultBox").innerHTML = '<div class="result-placeholder"><div class="big-icon">✓</div>' +
-      '<p><strong style="color:#edf3ff">' + escapeHtml(file.name) + "</strong><br>" +
-      (apiOnline ? "File ready. Click <b>Analyze traffic</b> to run the model."
-                 : "File selected locally. Start the API to analyze it.") + "</p></div>";
-  }
-}
-$("chooseFile").addEventListener("click", () => input.click());
-input.addEventListener("change", () => setFile(input.files[0]));
-
-["dragenter", "dragover"].forEach(name => dropZone.addEventListener(name, e => {
-  e.preventDefault(); dropZone.classList.add("drag");
-}));
-["dragleave", "drop"].forEach(name => dropZone.addEventListener(name, e => {
-  e.preventDefault(); dropZone.classList.remove("drag");
-}));
-dropZone.addEventListener("drop", event => {
-  const file = event.dataTransfer.files[0];
-  if (file && file.name.toLowerCase().endsWith(".csv")) {
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    input.files = transfer.files;
-    setFile(file);
-  } else {
-    $("fileName").textContent = "Please select a CSV file.";
-  }
-});
-
-/* ---------- analysis ---------- */
-function noticeBox(kind, title, text) {
-  return '<div class="notice ' + kind + '"><strong>' + escapeHtml(title) + "</strong><p>" + escapeHtml(text) + "</p></div>";
-}
-
-function renderResult(d) {
-  const s = d.summary;
-  const hasAnom = s.anomalies > 0;
-  const hasActual = d.top_suspicious.length && d.top_suspicious[0].actual !== undefined;
-  const hasType = d.top_suspicious.length && d.top_suspicious[0].attack_type !== undefined;
-
-  let html = '<div class="result-state">MODEL PREDICTION · ' + fmt(s.total_rows) + " rows" +
-    (d.filename ? " · " + escapeHtml(d.filename) : "") + "</div>";
-  html += '<div class="result-label ' + (hasAnom ? "red" : "green") + '">' +
-    (hasAnom ? fmt(s.anomalies) + " anomalous row" + (s.anomalies === 1 ? "" : "s") : "No anomalies detected") + "</div>";
-  html += '<div class="result-description">' + pct(s.anomaly_rate) + " of rows scored at or above the " +
-    s.threshold + " anomaly threshold. Mean anomaly probability: " + Number(s.mean_anomaly_probability).toFixed(3) + ".</div>";
-  html += '<div class="splitbar"><div class="n" style="width:' + (100 - s.anomaly_rate * 100) + '%"></div><div class="a" style="width:' +
-    (s.anomaly_rate * 100) + '%"></div></div>';
-  html += '<div class="legend"><span class="green">Normal ' + fmt(s.normal) + '</span><span class="red">Anomaly ' + fmt(s.anomalies) + "</span></div>";
-
-  if (d.evaluation) {
-    const e = d.evaluation, c = e.confusion;
-    html += '<div class="section-title">EVALUATION AGAINST THE FILE\u2019S LABEL COLUMN</div>' +
-      '<div class="metric-grid">' +
-      [["Accuracy", e.accuracy], ["Precision", e.precision], ["Recall", e.recall], ["F1", e.f1]].map(m =>
-        '<div class="metric"><b>' + pct(m[1]) + "</b><span>" + m[0] + "</span></div>").join("") + "</div>" +
-      '<div class="result-description" style="margin-top:10px">Confusion matrix \u2014 true normal: ' + fmt(c.tn) + " correct, " + fmt(c.fp) +
-      " flagged as anomaly. True attacks: " + fmt(c.tp) + " detected, " + fmt(c.fn) + " missed.</div>";
-  }
-
-  html += '<div class="section-title">TOP 10 MOST SUSPICIOUS ROWS</div><div class="table-wrap"><table><thead><tr>' +
-    "<th>Row</th><th>Anomaly prob.</th><th>Verdict</th><th>Protocol</th><th>Service</th><th>Flag</th>" +
-    (hasType ? "<th>Actual attack</th>" : (hasActual ? "<th>Actual</th>" : "")) + "</tr></thead><tbody>" +
-    d.top_suspicious.map(r => "<tr><td>" + fmt(r.row) + "</td><td>" + Number(r.anomaly_probability).toFixed(3) +
-      '</td><td class="' + (r.prediction === "Anomaly" ? "red" : "green") + '">' + escapeHtml(r.prediction) + "</td><td>" +
-      escapeHtml(r.protocol_type) + "</td><td>" + escapeHtml(r.service) + "</td><td>" + escapeHtml(r.flag) + "</td>" +
-      (hasType ? "<td>" + escapeHtml(r.attack_type) + "</td>" : (hasActual ? "<td>" + escapeHtml(r.actual) + "</td>" : "")) +
-      "</tr>").join("") + "</tbody></table></div>";
-
-  if (d.warnings && d.warnings.length) {
-    html += noticeBox("warn", "Data notes", d.warnings.join(" "));
-  }
-  $("resultBox").innerHTML = html;
-  $("resultBox").dataset.hasResult = "1";
-}
-
-function renderError(message) {
-  $("resultBox").innerHTML = '<div class="result-state">ANALYSIS FAILED</div>' + noticeBox("error", "Could not analyze the file", message);
-  $("resultBox").dataset.hasResult = "1";
-}
-
-async function analyze() {
-  if (!selectedFile) return;
-  const btn = $("analyzeBtn");
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span>Analyzing…';
-  try {
-    const form = new FormData();
-    form.append("file", selectedFile);
-
-    let reply;
-    try {                                   // step 1: talk to the API
-      reply = await fetchJson("/predict-csv", { method: "POST", body: form }, 120000);
-    } catch (err) {
-      renderError("Could not reach the API at " + API_BASE + ". Make sure the backend is running.");
-      checkApi();
-      return;
-    }
-
-    if (!reply.ok) {                        // step 2: the API answered with an error
-      const detail = typeof reply.body.detail === "string" ? reply.body.detail
-        : (reply.body.detail ? JSON.stringify(reply.body.detail) : "The API returned status " + reply.status + ".");
-      renderError(detail);
-      return;
-    }
-
-    try {                                   // step 3: show the result
-      renderResult(reply.body);
-    } catch (err) {
-      renderError("The API replied, but the page could not display the result: " + err.message);
-    }
-  } finally {
-    btn.textContent = "Analyze traffic";
-    btn.disabled = !(apiOnline && selectedFile);
-  }
-}
-$("analyzeBtn").addEventListener("click", analyze);
-
-$("demoButton").addEventListener("click", () => {
-  $("resultBox").innerHTML =
-    '<div class="result-state">ILLUSTRATIVE DEMO · NOT A MODEL PREDICTION</div>' +
-    '<div class="result-label cyan">Anomaly (demo)</div>' +
-    '<div class="result-description">This sample display shows how a result may appear. No network traffic was evaluated by the trained model.</div>' +
-    noticeBox("", "Next step", "Start the FastAPI backend to replace this preview with an actual model prediction.");
-  $("resultBox").dataset.hasResult = "1";
-});
-
-$("apiBadge").addEventListener("click", checkApi);
-
-document.querySelectorAll(".nav").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-    const target = $(button.dataset.target);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      $("pageTitle").textContent = button.textContent.trim();
-    }
-  });
-});
-
-/* ---------- start ---------- */
-renderShap(FALLBACK_SHAP, false);
-setApiState(false, "Checking for the model API…");
-checkApi();
-setInterval(() => { if (!apiOnline) checkApi(); }, 8000);   // reconnect automatically once the API starts
+const API_BASE=(window.IDS_API_BASE||(location.protocol==="file:"?"http://127.0.0.1:8000":location.origin)).replace(/\/$/,"");
+const $=id=>document.getElementById(id);
+let currentUser=null,apiOnline=false,selectedFile=null,explainRecords=[],globalShapLoaded=false;
+const pageText={overview:["Overview","Monitor the intrusion detection model and explore your analysis workspace."],scanner:["Traffic Analysis","Upload network traffic and inspect model predictions."],explainability:["Explainable AI","Understand global feature importance and individual record explanations."],about:["Model Information","Explore the trained model, preprocessing and evaluation details."]};
+const FALLBACK_SHAP=[];
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const fmt=n=>Number(n).toLocaleString("en-US"),pct=x=>(Number(x)*100).toFixed(2)+"%";
+async function api(path,options={}){const res=await fetch(API_BASE+path,{credentials:"same-origin",...options});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(typeof body.detail==="string"?body.detail:"Request failed ("+res.status+")");return body;}
+function showAuth(register=false){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("loginPanel").classList.toggle("hidden",register);$("registerPanel").classList.toggle("hidden",!register);}
+function showApp(user){currentUser=user;$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("userEmail").textContent=user.email;checkModel();}
+function message(id,text,ok=false){$(id).textContent=text;$(id).classList.toggle("ok",ok);}
+$("showRegister").onclick=()=>showAuth(true);$("showLogin").onclick=()=>showAuth(false);
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginBtn");b.disabled=true;b.textContent="Signing in…";message("loginMessage","");try{const d=await api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("loginEmail").value,password:$("loginPassword").value})});showApp(d.user);}catch(err){message("loginMessage",err.message);}finally{b.disabled=false;b.textContent="Sign in";}});
+$("registerForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("registerBtn");b.disabled=true;b.textContent="Creating account…";message("registerMessage","");try{const d=await api("/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("registerName").value,email:$("registerEmail").value,password:$("registerPassword").value})});showApp(d.user);}catch(err){message("registerMessage",err.message);}finally{b.disabled=false;b.textContent="Create account";}});
+$("logoutBtn").onclick=async()=>{try{await api("/auth/logout",{method:"POST"});}catch(e){}currentUser=null;selectedFile=null;explainRecords=[];showAuth(false);};
+async function restoreSession(){try{const d=await api("/auth/me");showApp(d.user);}catch(e){showAuth(false);}}
+function navigate(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+name).classList.add("active");document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===name));$("pageTitle").textContent=pageText[name][0];$("pageSubtitle").textContent=pageText[name][1];}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+async function checkModel(){try{const h=await api("/health");apiOnline=!!(h.model_loaded&&h.artifacts_loaded);$("apiBadge").textContent=apiOnline?"● MODEL API CONNECTED":"● MODEL NOT READY";$("apiBadge").classList.toggle("online",apiOnline);$("apiTag").textContent=apiOnline?"LIVE API: ON":"LIVE API: OFF";$("sideDot").classList.toggle("off",!apiOnline);$("sideTitle").textContent=apiOnline?"Model API connected":"Model not ready";$("sideText").textContent=apiOnline?"Predictions use your trained model.":"Start or check the backend server.";if(apiOnline){await loadModelInfo();await loadGlobalShap();}}catch(e){apiOnline=false;$("apiBadge").textContent="● API NOT CONNECTED";$("sideDot").classList.add("off");$("sideTitle").textContent="API unavailable";$("sideText").textContent="Check that the backend is running.";}}
+async function loadModelInfo(){try{const d=await api("/model-info");$("selCount").textContent=d.selected_features;$("selTotal").textContent=d.encoded_features;$("rawCount").textContent=d.raw_features;$("encodedCount").textContent=d.encoded_features;$("threshold").textContent=d.threshold;$("maxRows").textContent=fmt(d.max_rows_per_request);$("featureSelection").textContent=d.feature_selection||"MVO-inspired";$("hyperSearch").textContent=d.hyperparameter_search||"ALO-inspired";const m=d.test_metrics||{};for(const [id,key] of [["metricAccuracy","accuracy"],["metricPrecision","precision"],["metricRecall","recall"],["metricF1","f1_score"]])$(id).textContent=m[key]===undefined?"—":pct(m[key]);}catch(e){}}
+function renderGlobal(items,live){if(!items.length){$("globalFeatures").innerHTML='<p class="hint">No saved global SHAP values are available in this artifact folder. Local SHAP is still available after a traffic upload.</p>';return;}$("globalFeatures").innerHTML=items.map(x=>'<div class="feature"><div class="feature-top"><span>'+escapeHtml(x[0])+'</span><span>'+Number(x[1]).toFixed(0)+'%</span></div><div class="bar"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,Number(x[1])))+'%"></div></div></div>').join("");$("shapTag").textContent=live?"SAVED MODEL ANALYSIS":"REFERENCE";}
+async function loadGlobalShap(){try{const d=await api("/shap?top=10");renderGlobal((d.features||[]).map(x=>[x.feature,x.percent_of_top]),true);globalShapLoaded=true;}catch(e){renderGlobal(FALLBACK_SHAP,false);}}
+const input=$("csvInput"),drop=$("dropZone");
+function setFile(f){selectedFile=f||null;$("fileName").textContent=f?"Selected: "+f.name+" ("+(f.size/1024).toFixed(0)+" KB)":"";$("analyzeBtn").disabled=!(apiOnline&&selectedFile);if(f){$("resultBox").innerHTML='<div class="placeholder"><div class="big-icon">✓</div><p><b>'+escapeHtml(f.name)+'</b><br>File selected. Click Analyze traffic.</p></div>';}}
+$("chooseFile").onclick=()=>input.click();input.onchange=()=>setFile(input.files[0]);
+["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("drag");}));["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("drag");}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f&&f.name.toLowerCase().endsWith(".csv")){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;setFile(f);}else $("fileName").textContent="Please select a CSV file.";});
+function notice(kind,title,body){return '<div class="notice '+kind+'"><strong>'+escapeHtml(title)+'</strong><p>'+escapeHtml(body)+'</p></div>';}
+function renderResult(d){const s=d.summary,hasAnom=s.anomalies>0;let html='<div class="result-state">MODEL PREDICTION · '+fmt(s.total_rows)+' rows · '+escapeHtml(d.filename||"CSV upload")+'</div><div class="result-label '+(hasAnom?"red":"green")+'">'+(hasAnom?fmt(s.anomalies)+" anomalous row(s)":"No anomalies detected")+'</div><div class="result-description">'+pct(s.anomaly_rate)+' of rows scored at or above threshold '+s.threshold+'. Mean anomaly probability: '+Number(s.mean_anomaly_probability).toFixed(3)+'.</div><div class="splitbar"><div class="n" style="width:'+(100-s.anomaly_rate*100)+'%"></div><div class="a" style="width:'+(s.anomaly_rate*100)+'%"></div></div><div class="legend"><span class="green">Normal '+fmt(s.normal)+'</span><span class="red">Anomaly '+fmt(s.anomalies)+'</span></div>';
+if(d.evaluation){const e=d.evaluation;html+='<div class="section-title">EVALUATION AGAINST FILE LABELS</div><div class="metric-grid">'+[["Accuracy",e.accuracy],["Precision",e.precision],["Recall",e.recall],["F1",e.f1]].map(x=>'<div class="metric"><b>'+pct(x[1])+'</b><span>'+x[0]+'</span></div>').join("")+'</div>';}
+html+='<div class="section-title">TOP SUSPICIOUS ROWS</div><div class="table-wrap"><table><thead><tr><th>Row</th><th>Probability</th><th>Verdict</th><th>Service</th></tr></thead><tbody>'+(d.top_suspicious||[]).map(r=>'<tr><td>'+r.row+'</td><td>'+Number(r.anomaly_probability).toFixed(3)+'</td><td class="'+(r.prediction==="Anomaly"?"red":"green")+'">'+escapeHtml(r.prediction)+'</td><td>'+escapeHtml(r.service)+'</td></tr>').join("")+'</tbody></table></div>';if(d.warnings?.length)html+=notice("warn","Data notes",d.warnings.join(" "));$("resultBox").innerHTML=html;
+explainRecords=d.explain_records||[];const select=$("recordSelect");select.innerHTML=explainRecords.length?explainRecords.map((r,i)=>'<option value="'+i+'">Row '+r.row+' · '+r.prediction+' · probability '+Number(r.anomaly_probability).toFixed(3)+'</option>').join(""):'<option value="">No explainable records returned</option>';$("explainBtn").disabled=!explainRecords.length;$("recordTable").innerHTML=explainRecords.length?'<div class="table-wrap"><table><thead><tr><th>Row</th><th>Prediction</th><th>Anomaly probability</th></tr></thead><tbody>'+explainRecords.map(r=>'<tr><td>'+r.row+'</td><td class="'+(r.prediction==="Anomaly"?"red":"green")+'">'+r.prediction+'</td><td>'+Number(r.anomaly_probability).toFixed(3)+'</td></tr>').join("")+'</tbody></table></div>':'<p class="hint">No records available.</p>';$("localResult").innerHTML='<div class="placeholder"><div class="big-icon">✳</div><p>Select a row and calculate its local SHAP explanation.</p></div>';}
+async function analyze(){if(!selectedFile)return;const b=$("analyzeBtn");b.disabled=true;b.innerHTML='<span class="spin"></span>Analyzing…';try{const f=new FormData();f.append("file",selectedFile);const d=await api("/predict-csv",{method:"POST",body:f});renderResult(d);}catch(e){$("resultBox").innerHTML=notice("error","Analysis failed",e.message);}finally{b.textContent="Analyze traffic";b.disabled=!(apiOnline&&selectedFile);}}
+$("analyzeBtn").onclick=analyze;
+$("explainBtn").onclick=async()=>{const item=explainRecords[Number($("recordSelect").value)];if(!item)return;const b=$("explainBtn");b.disabled=true;b.innerHTML='<span class="spin"></span>Calculating SHAP…';$("localResult").innerHTML='<p class="hint">Calculating contributions for row '+item.row+'…</p>';try{const d=await api("/explain",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({record:item.record})});let html='<div class="result-state">LOCAL EXPLANATION · ROW '+item.row+'</div><div class="result-label '+(d.prediction==="Anomaly"?"red":"green")+'">'+d.prediction+'</div><div class="result-description">Anomaly probability: '+pct(d.anomaly_probability)+' · Decision threshold: '+d.threshold+'</div><div class="section-title">TOP FEATURE CONTRIBUTIONS</div>';html+=d.features.map(x=>'<div class="feature"><div class="feature-top"><span>'+escapeHtml(x.feature)+'</span><strong class="'+(x.value>0?"red":x.value<0?"purple":"")+'">'+(x.value>0?"+":"")+Number(x.value).toFixed(5)+'</strong></div><div class="bar"><div class="bar-fill '+(x.value<0?"negative":"")+'" style="width:'+Math.max(0,Math.min(100,x.relative_strength))+'%"></div></div><div class="hint">'+escapeHtml(x.direction)+'</div></div>').join("");html+=notice("","Interpretation",d.note);$("localResult").innerHTML=html;navigate("explainability");}catch(e){$("localResult").innerHTML=notice("error","SHAP calculation failed",e.message);}finally{b.textContent="Explain selected record";b.disabled=!explainRecords.length;}};
+$("apiBadge").onclick=checkModel;
+restoreSession();
 </script>
 </body>
 </html>

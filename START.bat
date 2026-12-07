@@ -1,63 +1,68 @@
+
 @echo off
-title Enhanced IDS - API
+title Enhanced IDS - Updated Application
 cd /d "%~dp0"
 
-if not exist ".venv\Scripts\activate.bat" goto :novenv
+echo.
+echo ==========================================
+echo       ENHANCED IDS - CYBERSECURITY
+echo ==========================================
+echo.
+
+REM Check required files
+if not exist ".venv\Scripts\python.exe" goto :novenv
 if not exist "backend\main.py" goto :nomain
 if not exist "frontend\index.html" goto :nofront
+if not exist "ids_artifacts\final_ids_model.keras" goto :noart
 
-call ".venv\Scripts\activate.bat"
+REM Set improved model artifacts
+set "IDS_ARTIFACTS=%~dp0ids_artifacts"
 
-REM Absolute path, so it works no matter which folder uvicorn starts in
-set "IDS_ARTIFACTS=%~dp0artifacts"
-if not exist "%IDS_ARTIFACTS%" set "IDS_ARTIFACTS=%~dp0backend\artifacts"
-if not exist "%IDS_ARTIFACTS%" goto :noart
-
-REM Is port 8000 already in use?
+REM Check port 8000
 netstat -ano | findstr ":8000 " | findstr "LISTENING" >nul
 if not errorlevel 1 goto :portbusy
 
-REM The API serves the web page itself, so open it through the API address
-set "IDS_PAGE=http://127.0.0.1:8000/"
-
-echo Artifacts folder: %IDS_ARTIFACTS%
-echo Starting the Enhanced IDS API. Loading the model can take 10-30 seconds...
-echo The page will open automatically at %IDS_PAGE% once the API is ready.
-echo Keep this window open while you use the page. Close it to stop the API.
+echo Using improved model: ids_artifacts
+echo Starting updated FastAPI application...
+echo.
+echo Keep this window open.
 echo.
 
-start "" /min powershell -NoProfile -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest 'http://127.0.0.1:8000/health' -UseBasicParsing -TimeoutSec 2|Out-Null;break}catch{Start-Sleep 1}}; try{Start-Process msedge -ArgumentList $env:IDS_PAGE}catch{Start-Process $env:IDS_PAGE}"
+REM Open website after API starts
+start "" /min powershell -NoProfile -Command "for($i=0;$i -lt 120;$i++){try{Invoke-WebRequest 'http://127.0.0.1:8000/health' -UseBasicParsing -TimeoutSec 2 | Out-Null; Start-Process 'http://127.0.0.1:8000/'; exit}catch{Start-Sleep 1}}; Write-Host 'API did not respond in time.'"
 
-cd backend
-python -m uvicorn main:app --host 127.0.0.1 --port 8000
+REM IMPORTANT: Start from project root
+".venv\Scripts\python.exe" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 echo.
-echo The API has stopped. Scroll up for any error message.
+echo API has stopped.
 pause
 exit /b 0
 
 :novenv
-echo Could not find the .venv folder. Put START.bat in the project folder, next to "backend" and ".venv".
+echo ERROR: Python virtual environment not found.
 pause
 exit /b 1
 
 :nomain
-echo Could not find backend\main.py.
+echo ERROR: backend\main.py not found.
 pause
 exit /b 1
 
 :nofront
-echo Could not find frontend\index.html.
+echo ERROR: frontend\index.html not found.
 pause
 exit /b 1
 
 :noart
-echo Could not find the artifacts folder (checked "artifacts" and "backend\artifacts").
+echo ERROR: Improved model artifacts not found.
 pause
 exit /b 1
 
 :portbusy
-echo Port 8000 is already in use. An old API window is probably still open.
-echo Close it, or restart your PC, then run START.bat again.
+echo ERROR: Port 8000 is already occupied.
+echo.
+echo Stop the previously running API before starting again.
+echo Press Ctrl+C in its PowerShell window.
 pause
 exit /b 1

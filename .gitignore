@@ -10,3 +10,6 @@ __pycache__/
 !.env.example
 KDDTrain+*
 KDDTest+*
+ids_users.sqlite3
+wheelhouse/
+requirements-no-tf.txt

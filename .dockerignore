@@ -6,3 +6,7 @@ __pycache__/
 KDDTrain+*
 KDDTest+*
 *.bat
+ids_users.sqlite3
+
+wheelhouse/
+requirements-no-tf.txt

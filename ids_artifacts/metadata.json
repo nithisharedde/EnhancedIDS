@@ -1,0 +1,17 @@
+{
+    "dataset": "NSL-KDD",
+    "classification": {
+        "0": "Normal",
+        "1": "Anomaly"
+    },
+    "selected_features_count": 122,
+    "input_shape": [
+        122,
+        1
+    ],
+    "feature_selection": "MVO-inspired",
+    "hyperparameter_search": "ALO-inspired",
+    "explainability": "SHAP GradientExplainer",
+    "shap_background_records": 32,
+    "shap_explained_records": 250
+}
